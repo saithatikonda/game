@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070c1a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Operation HarryPandu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='45%25' r='55%25'%3E%3Cstop offset='0%25' stop-color='%23ffe9a3'/%3E%3Cstop offset='55%25' stop-color='%23d4a238'/%3E%3Cstop offset='100%25' stop-color='%23162235'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='%23091020'/%3E%3Cpath d='M32 10 L36.5 27.5 L54 32 L36.5 36.5 L32 54 L27.5 36.5 L10 32 L27.5 27.5 Z' fill='url(%23g)'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <!-- Full-viewport 2D Canvas World -->
+    <canvas id="game-canvas" aria-label="Magical side-scrolling proposal game"></canvas>
+
+    <!-- Soft cinematic fade curtain for intro reveal -->
+    <div id="intro-curtain" aria-hidden="true"></div>
+
+    <!-- Minimal Top HUD (visible during gameplay) -->
+    <header id="hud" class="hud hidden" aria-live="polite">
+      <div id="bouquet-counter" class="hud-pill bouquet-pill" title="Enchanted Flowers Collected">
+        <span class="bouquet-emblem" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="28" height="28" fill="none">
+            <defs>
+              <radialGradient id="bGlow" cx="50%" cy="42%" r="52%">
+                <stop offset="0%" stop-color="#fff4c4" />
+                <stop offset="65%" stop-color="#f0bd55" />
+                <stop offset="100%" stop-color="#c98520" stop-opacity="0.15" />
+              </radialGradient>
+            </defs>
+            <circle cx="18" cy="14" r="12" fill="url(#bGlow)" opacity="0.55" />
+            <!-- Leaves & Stems -->
+            <path d="M18 18 L18 30 M13 17 Q16 23 18 28 M23 17 Q20 23 18 28" stroke="#539e79" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M14 21 Q9 19 8 15 Q13 15 15 20 Z" fill="#3f8564" />
+            <path d="M22 21 Q27 19 28 15 Q23 15 21 20 Z" fill="#3f8564" />
+            <!-- Center Golden Rose -->
+            <circle cx="18" cy="12" r="4.8" fill="#ffd977" />
+            <path d="M15.2 11.4 Q18 8.3 20.8 11.4 Q19.5 14.8 16.5 14.8 Z" fill="#fff1b8" />
+            <path d="M16.5 11.8 Q18 10.2 19.5 11.8" stroke="#d9932c" stroke-width="1.1" stroke-linecap="round" />
+            <!-- Left Luminous Blossom -->
+            <circle cx="11.5" cy="14.5" r="3.4" fill="#ffe7ad" />
+            <circle cx="11.5" cy="14.5" r="1.4" fill="#f7b94c" />
+            <!-- Right Rose-Gold Blossom -->
+            <circle cx="24.5" cy="14.5" r="3.4" fill="#f9c8a0" />
+            <circle cx="24.5" cy="14.5" r="1.4" fill="#ffd86e" />
+            <!-- Ribbon Bow -->
+            <path d="M14.5 24.5 Q18 22.8 21.5 24.5 Q18 26.8 14.5 24.5 Z" fill="#e8b84c" />
+            <path d="M17.4 25.2 L15 31.5 M18.6 25.2 L21 31.5" stroke="#e8b84c" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span id="flower-count" class="counter-text shimmer-gold">0 / 10</span>
+      </div>
+
+      <button id="audio-toggle" class="hud-pill icon-pill" type="button" aria-label="Toggle sound">
+        <svg id="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H2v6h4l5 4V5z" />
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+        </svg>
+        <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H2v6h4l5 4V5z" />
+          <line x1="23" y1="9" x2="17" y2="15" />
+          <line x1="17" y1="9" x2="23" y2="15" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- Gentle poetic whisper toast (e.g. if player reaches clearing missing a blossom) -->
+    <div id="whisper-toast" class="whisper-toast hidden" aria-live="polite"></div>
+
+    <!-- Subtle desktop/mobile key hint that fades gracefully after moving -->
+    <div id="control-hint" class="control-hint hidden">
+      <span id="hint-text">Arrows or WASD to Fly &nbsp;•&nbsp; Space to Soar Up</span>
+    </div>
+
+    <!-- Subtle Mobile / Touch Controls -->
+    <div id="touch-controls" class="touch-controls hidden" aria-label="Touch flight controls">
+      <div class="touch-group touch-left">
+        <button id="btn-left" class="touch-btn" type="button" aria-label="Fly left">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <button id="btn-right" class="touch-btn" type="button" aria-label="Fly right">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
+      </div>
+      <div class="touch-group touch-right">
+        <button id="btn-down" class="touch-btn" type="button" aria-label="Fly down">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+        <button id="btn-up" class="touch-btn touch-jump" type="button" aria-label="Fly up">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 15 12 9 18 15" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Cinematic Full-Screen Start Overlay -->
+    <section id="start-overlay" class="overlay start-overlay">
+      <div class="start-content">
+        <div class="crest-divider" aria-hidden="true">
+          <span class="divider-line"></span>
+          <svg viewBox="0 0 32 32" width="26" height="26" fill="none">
+            <path d="M16 2 L19.2 12.8 L30 16 L19.2 19.2 L16 30 L12.8 19.2 L2 16 L12.8 12.8 Z" fill="url(#starGrad)" />
+            <defs>
+              <linearGradient id="starGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fff4c8" />
+                <stop offset="50%" stop-color="#e9b949" />
+                <stop offset="100%" stop-color="#c98d2d" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <span class="divider-line"></span>
+        </div>
+
+        <h1 id="title-heading" class="game-title shimmer-gold">Operation HarryPandu</h1>
+        <p id="title-subtitle" class="game-subtitle hidden"></p>
+
+        <button id="start-btn" class="magic-btn start-btn" type="button">
+          <span class="btn-sheen" aria-hidden="true"></span>
+          <span class="btn-label" id="start-btn-label">Start Journey</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Romantic Cinematic Ending Subtitles (during bouquet swirl & kneel) -->
+    <div id="ending-caption" class="ending-caption hidden" aria-live="polite"></div>
+
+    <!-- Glassmorphic Parchment Proposal Card -->
+    <section id="proposal-overlay" class="proposal-overlay hidden" aria-live="polite">
+      <div id="proposal-card" class="proposal-card">
+        <!-- Ornate SVG Gold Corner Filigree -->
+        <svg class="corner-ornament corner-tl" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path d="M4 44 V14 Q4 4 14 4 H44" stroke="currentColor" stroke-width="1.3" opacity="0.85" />
+          <path d="M10 38 V17 Q10 10 17 10 H38" stroke="currentColor" stroke-width="0.9" opacity="0.55" />
+          <circle cx="10" cy="10" r="2.2" fill="currentColor" />
+        </svg>
+        <svg class="corner-ornament corner-tr" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path d="M44 44 V14 Q44 4 34 4 H4" stroke="currentColor" stroke-width="1.3" opacity="0.85" />
+          <path d="M38 38 V17 Q38 10 31 10 H10" stroke="currentColor" stroke-width="0.9" opacity="0.55" />
+          <circle cx="38" cy="10" r="2.2" fill="currentColor" />
+        </svg>
+        <svg class="corner-ornament corner-bl" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path d="M4 4 V34 Q4 44 14 44 H44" stroke="currentColor" stroke-width="1.3" opacity="0.85" />
+          <path d="M10 10 V31 Q10 38 17 38 H38" stroke="currentColor" stroke-width="0.9" opacity="0.55" />
+          <circle cx="10" cy="38" r="2.2" fill="currentColor" />
+        </svg>
+        <svg class="corner-ornament corner-br" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path d="M44 4 V34 Q44 44 34 44 H4" stroke="currentColor" stroke-width="1.3" opacity="0.85" />
+          <path d="M38 10 V31 Q38 38 31 38 H10" stroke="currentColor" stroke-width="0.9" opacity="0.55" />
+          <circle cx="38" cy="38" r="2.2" fill="currentColor" />
+        </svg>
+
+        <!-- Proposal Prompt Content -->
+        <div id="proposal-content" class="card-body">
+          <p id="proposal-eyebrow" class="proposal-eyebrow"></p>
+          <p id="proposal-leadin" class="proposal-leadin"></p>
+          <h2 id="proposal-question" class="proposal-question shimmer-gold"></h2>
+
+          <div id="proposal-actions" class="proposal-actions hidden">
+            <button id="yes-btn" class="magic-btn yes-btn" type="button">
+              <span class="btn-sheen" aria-hidden="true"></span>
+              <span class="btn-label" id="yes-btn-label">Yes!</span>
+            </button>
+            <button id="no-btn" class="no-btn" type="button">
+              <span id="no-btn-label">No</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sweet Celebratory Content (shown after clicking Yes!) -->
+        <div id="celebration-content" class="card-body hidden">
+          <div class="celebration-star" aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="38" height="38" fill="none">
+              <path d="M20 34 C12 28 5 22.5 5 14.5 C5 9.8 8.7 6.5 13 6.5 C16.2 6.5 18.6 8.3 20 10.6 C21.4 8.3 23.8 6.5 27 6.5 C31.3 6.5 35 9.8 35 14.5 C35 22.5 28 28 20 34 Z" fill="url(#heartGrad)" />
+              <defs>
+                <linearGradient id="heartGrad" x1="5" y1="6" x2="35" y2="34" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#fff4c4" />
+                  <stop offset="50%" stop-color="#f6c453" />
+                  <stop offset="100%" stop-color="#e5976d" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <h2 id="celebration-title" class="proposal-question shimmer-gold"></h2>
+          <p id="celebration-message" class="proposal-leadin"></p>
+          <button id="replay-btn" class="ghost-btn" type="button"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Playful Floating Tooltip for Dodging "No" Button -->
+    <div id="dodge-tooltip" class="dodge-tooltip hidden" aria-hidden="true"></div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
